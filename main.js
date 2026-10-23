@@ -2,27 +2,6 @@
    CODIFY – MAIN JAVASCRIPT
    ============================================================ */
 
-/* ---- PARTICLES ---- */
-(function generateParticles() {
-  const container = document.getElementById('hero-particles');
-  if (!container) return;
-  const count = 18;
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    const size = Math.random() * 80 + 30;
-    p.style.cssText = `
-      width: ${size}px;
-      height: ${size}px;
-      left: ${Math.random() * 100}%;
-      top: ${Math.random() * 100}%;
-      animation-delay: ${Math.random() * 6}s;
-      animation-duration: ${4 + Math.random() * 4}s;
-    `;
-    container.appendChild(p);
-  }
-})();
-
 /* ---- NAVBAR SCROLL ---- */
 const navbar = document.getElementById('navbar');
 function handleNavbarScroll() {
@@ -39,19 +18,34 @@ const hamburger = document.getElementById('hamburger-btn');
 const navLinks = document.getElementById('nav-links');
 hamburger.addEventListener('click', function () {
   this.classList.toggle('open');
-  navLinks.classList.toggle('open');
+  const isOpen = navLinks.classList.toggle('open');
+  this.setAttribute('aria-expanded', String(isOpen));
+  this.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
 });
 // Close menu on nav link click
 navLinks.querySelectorAll('a').forEach(link => {
   link.addEventListener('click', () => {
     hamburger.classList.remove('open');
     navLinks.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    hamburger.setAttribute('aria-label', 'Abrir menú');
   });
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+    navLinks.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    hamburger.setAttribute('aria-label', 'Abrir menú');
+    hamburger.focus();
+  }
 });
 
 /* ---- SCROLL REVEAL ---- */
 const revealEls = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right');
-const revealObserver = new IntersectionObserver((entries) => {
+const revealObserver = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? null
+  : new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       entry.target.classList.add('revealed');
@@ -60,7 +54,7 @@ const revealObserver = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-revealEls.forEach(el => revealObserver.observe(el));
+revealEls.forEach(el => revealObserver ? revealObserver.observe(el) : el.classList.add('revealed'));
 
 /* ---- ANIMATED COUNTERS ---- */
 function animateCounter(el) {
